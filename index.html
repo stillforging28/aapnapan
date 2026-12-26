@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aapnapan – Apnapan Har Niwale May Ghar Ka Sawaad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #fff7ed 0%, #f5f5f4 45%, #fafaf9 100%);
+    }
+    /* Custom sleek range sliders */
+/* Custom sleek range sliders */
+    input[type=range] {
+      /* stylelint-disable-next-line property-no-unknown */
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e7e5e4;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ea580c;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .radar-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: rgba(234, 88, 12, 0.4);
+      animation: pulse-ring 2s infinite;
+    }
+    .card-lift {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+    }
+    /* ---- Login / ID-creation additions ---- */
+    .auth-bg {
+      background: radial-gradient(circle at top right, #fff7ed 0%, #f5f5f4 45%, #fafaf9 100%);
+    }
+    .field-input[aria-invalid="true"] {
+      border-color: #e11d48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+    .step-fade {
+      animation: stepFade 0.28s ease both;
+    }
+    @keyframes stepFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .step-fade, .card-lift { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body class="text-stone-800 min-h-screen pb-16">
+
+  <!-- ===================================================== -->
+  <!-- LOGIN → ROLE → VERIFY → MAKE YOUR ID (shown first)     -->
+  <!-- ===================================================== -->
+  <div id="authScreen" class="fixed inset-0 z-[60] overflow-y-auto auth-bg">
+    <div class="min-h-full flex flex-col items-center justify-center px-4 py-8">
+      <div class="w-full max-w-lg">
+
+        <div class="flex items-center justify-center gap-3 mb-5">
+          <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-orange-500/30">🏠</div>
+          <div>
+            <h1 class="text-2xl font-black text-stone-900 tracking-tight leading-none">Aapnapan</h1>
+            <p class="text-[11px] text-stone-500 font-semibold mt-1">Apnapan har niwale may ghar ka sawaad</p>
+          </div>
+        </div>
+
+        <ol id="authSteps" class="flex items-center justify-center gap-2 mb-4 text-[11px] font-extrabold" aria-label="Sign-up progress"></ol>
+
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-7">
+
+          <!-- STEP 1: WHO ARE YOU? -->
+          <div id="authStepRole" class="step-fade">
+            <h2 class="text-xl font-black text-stone-900">Aap kaun ho?</h2>
+            <p class="text-xs text-stone-500 mt-0.5 font-medium">Pick your role to log in. First time? We'll help you make your ID in a minute.</p>
+            <div id="roleCards" class="mt-4 space-y-3"></div>
+          </div>
+
+          <!-- STEP 2: MOBILE + OTP -->
+          <div id="authStepVerify" class="hidden">
+            <button type="button" onclick="backToRole()" class="text-xs font-bold text-stone-500 hover:text-orange-600 transition">← Change role</button>
+            <div id="verifyRoleChip" class="mt-3"></div>
+            <h2 class="text-xl font-black text-stone-900 mt-3">Login with your mobile number</h2>
+            <p class="text-xs text-stone-500 mt-0.5 font-medium">We'll send a 4-digit OTP to confirm it's you.</p>
+
+            <form id="phoneForm" onsubmit="sendOtp(event)" class="mt-4" novalidate>
+              <label for="loginPhone" class="text-xs font-bold text-stone-700 block mb-1">Mobile number</label>
+              <div class="flex">
+                <span class="px-3.5 py-3 rounded-l-xl border border-r-0 border-stone-300 bg-stone-100 text-base font-extrabold text-stone-600">+91</span>
+                <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210"
+                  aria-describedby="err_loginPhone"
+                  class="field-input w-full px-3.5 py-3 rounded-r-xl border border-stone-300 bg-white text-base font-bold text-stone-900 tracking-wide placeholder:font-medium placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-500" />
+              </div>
+              <p id="err_loginPhone" role="alert" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>
+              <button type="submit" class="mt-4 w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white font-black py-3.5 rounded-2xl shadow-lg shadow-orange-500/25 transition active:scale-95 text-sm">
+                Send OTP →
+              </button>
+            </form>
+
+            <form id="otpForm" onsubmit="verifyOtp(event)" class="hidden mt-4" novalidate>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <label for="loginOtp" class="font-bold text-stone-700">Enter OTP sent to <span id="otpSentTo" class="text-orange-600"></span></label>
+                <button type="button" onclick="changeNumber()" class="font-bold text-stone-500 hover:text-orange-600">Change</button>
+              </div>
+              <input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••"
+                aria-describedby="err_loginOtp otpDemoHint"
+                class="field-input w-full px-3.5 py-3 rounded-xl border border-stone-300 bg-white text-center text-2xl font-black tracking-[0.6em] text-stone-900 placeholder:text-stone-300 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-500" />
+              <p id="err_loginOtp" role="alert" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>
+              <p id="otpDemoHint" class="mt-2 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                🧪 Demo mode: no SMS is sent. Use OTP <span class="font-black">1234</span>.
+              </p>
+              <button type="submit" class="mt-4 w-full bg-gradient-to-r from-stone-900 to-stone-800 hover:from-orange-600 hover:to-amber-600 text-white font-black py-3.5 rounded-2xl shadow-lg transition active:scale-95 text-sm">
+                Verify &amp; Continue ✓
+              </button>
+            </form>
+          </div>
+
+          <!-- STEP 3: MAKE YOUR ID -->
+          <div id="authStepProfile" class="hidden">
+            <button type="button" onclick="backToVerify()" class="text-xs font-bold text-stone-500 hover:text-orange-600 transition">← Back</button>
+            <div id="profileHead" class="mt-3"></div>
+            <div id="profileIdPreview" class="mt-4"></div>
+            <div id="profileFormWrap" class="mt-4"></div>
+          </div>
+        </div>
+
+        <p class="text-center mt-4">
+          <button type="button" onclick="startDemo()" class="text-[11px] font-bold text-stone-500 hover:text-orange-600 underline underline-offset-2 transition">
+            Just exploring? Open full demo (all 3 roles + profit ledger)
+          </button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+  <!-- TOP GLASS NAVBAR -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-orange-100 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-3.5">
+        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-orange-500/30">
+          🏠
+          <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full"></span>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-2xl font-black text-stone-900 tracking-tight">Aapnapan</h1>
+            <span class="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase shadow-sm">
+              Feed-ID Engine v3.5
+            </span>
+          </div>
+          <p class="text-xs text-stone-500 font-semibold">
+            Apnapan har niwale may ghar ka sawaad • <span class="text-orange-600 font-bold">₹29–₹99 Home Surplus</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Logged-in user chip (Aunty / Driver / Customer) -->
+      <div id="userChip" class="hidden items-center gap-2">
+        <button type="button" onclick="switchTab('myid')" class="flex items-center gap-2.5 bg-white border border-stone-200 rounded-2xl pl-1.5 pr-3.5 py-1.5 shadow-sm hover:bg-stone-50 transition" aria-label="Open my ID">
+          <span id="chipAvatar" class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 text-white flex items-center justify-center text-lg">🧑</span>
+          <span class="text-left leading-tight">
+            <span id="chipName" class="block text-xs font-extrabold text-stone-900 max-w-[9rem] truncate"></span>
+            <span id="chipRole" class="block text-[10px] font-bold text-stone-500"></span>
+          </span>
+        </button>
+        <button type="button" onclick="logout()" class="bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200 text-xs font-extrabold px-3.5 py-2.5 rounded-2xl shadow-sm transition active:scale-95">
+          Logout
+        </button>
+      </div>
+
+      <!-- Live Net Profit Pill & Reset (full demo mode only) -->
+      <div id="demoControls" class="flex items-center space-x-3">
+        <div class="bg-gradient-to-r from-emerald-950 to-stone-900 text-white px-4 py-2 rounded-2xl shadow-md flex items-center space-x-3 border border-emerald-500/30">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></div>
+          <div>
+            <p class="text-[9px] uppercase font-bold tracking-wider text-emerald-300">Live Aapnapan Net Profit</p>
+            <div class="flex items-baseline space-x-1.5">
+              <p id="topNetProfit" class="text-lg font-black text-white">₹0.00</p>
+              <span class="text-[10px] text-emerald-400 font-bold">• 0% Burn</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="resetDemo()" class="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-sm transition active:scale-95">
+          🔄 Reset Demo
+        </button>
+        <button onclick="logout()" class="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-sm transition active:scale-95">
+          ⬅ Exit Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-6">
+
+    <!-- NAVIGATION PILLS -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <!-- Tabs are built by renderTabs() depending on who is logged in -->
+      <div id="tabNav" class="flex flex-wrap gap-2 bg-white/90 p-1.5 rounded-2xl border border-stone-200/80 shadow-sm"></div>
+
+      <!-- Quick Filter Pills -->
+      <div id="filterBar" class="flex items-center space-x-1.5 text-xs">
+        <button onclick="setFilter('ALL')" id="flt-ALL" class="px-3 py-1.5 rounded-xl font-bold bg-stone-900 text-white">All Meals</button>
+        <button onclick="setFilter('UNDER50')" id="flt-UNDER50" class="px-3 py-1.5 rounded-xl font-bold bg-white border border-stone-200 text-stone-600 hover:bg-orange-50">Under ₹49</button>
+        <button onclick="setFilter('FREE_DEL')" id="flt-FREE_DEL" class="px-3 py-1.5 rounded-xl font-bold bg-white border border-stone-200 text-stone-600 hover:bg-orange-50">>₹99 Free Delivery</button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: SAM'S RADAR + INTERACTIVE DISTANCE FORMULA CALCULATOR -->
+    <!-- ========================================================= -->
+    <section id="view-sam" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left 7 Columns: Live Feed-ID Meals -->
+      <div id="samLeft" class="lg:col-span-7 space-y-5">
+        
+        <!-- Hero Banner with Live 4-Hr Timer -->
+        <div class="relative overflow-hidden bg-gradient-to-r from-stone-950 via-stone-900 to-orange-950 text-white p-6 rounded-3xl shadow-xl border border-orange-500/20">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center space-x-2 bg-orange-500/20 border border-orange-400/30 text-orange-300 text-[11px] font-extrabold px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-orange-400 animate-ping"></span>
+                <span>ZERO-COMMITMENT HOME SURPLUS</span>
+              </div>
+              <h2 id="heroTitle" class="text-2xl font-black mt-2 tracking-tight">Live Neighbour Feed-IDs Around Sam</h2>
+              <p id="heroLocation" class="hidden text-xs font-bold text-orange-200 mt-1"></p>
+              <p class="text-xs text-stone-300 mt-1 max-w-md leading-relaxed">
+                Home cooks list extra portions anytime (8 AM Breakfast or 9:30 AM Early Lunch). Pure connector platform—pack in home foil or bring your own tiffin!
+              </p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 rounded-2xl text-right shrink-0">
+              <p class="text-[10px] uppercase text-orange-300 font-extrabold tracking-wider">Batch Auto-Vanish Timer</p>
+              <p id="liveTimerDisplay" class="text-xl font-black font-mono text-white mt-0.5">03:59:42</p>
+              <p class="text-[10px] text-emerald-300 font-semibold mt-0.5">✓ 100% Freshness Locked</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meal Cards Grid -->
+        <div id="mealsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Right 5 Columns: Ultra-Interactive Simulator & Radar -->
+      <div id="samRight" class="lg:col-span-5">
+        <div class="bg-white rounded-3xl p-6 border-2 border-orange-500/90 shadow-2xl shadow-orange-500/10 sticky top-20 space-y-4">
+          
+          <!-- Selected Meal Header -->
+          <div class="flex items-start justify-between border-b border-stone-100 pb-3.5 gap-2">
+            <div>
+              <span class="text-[10px] font-black uppercase tracking-widest text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-md">
+                Live Unit Economics Simulator
+              </span>
+              <h3 class="text-lg font-black text-stone-900 mt-1 leading-snug" id="calcDishTitle">Select a Meal Card</h3>
+              <p class="text-xs text-stone-500 font-medium" id="calcFeedIdSub">savita.kitchen@aapnapan</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="calcBasePriceBadge" class="bg-gradient-to-r from-orange-600 to-amber-600 text-white font-black text-base px-3.5 py-1.5 rounded-2xl shadow-sm block">
+                ₹39
+              </span>
+              <span class="text-[10px] text-stone-400 font-bold">per plate</span>
+            </div>
+          </div>
+
+          <!-- GAMIFIED ₹99 FREE DELIVERY UNLOCK BAR -->
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-orange-200/80 p-3.5 rounded-2xl">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+              <span id="unlockStatusText" class="text-orange-900">🔓 Add ₹61 more for FREE Rider Delivery!</span>
+              <span id="unlockPctBadge" class="text-orange-600 font-black">39%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-orange-200">
+              <div id="unlockProgressBar" class="h-full bg-gradient-to-r from-orange-500 to-emerald-500 transition-all duration-300" style="width: 39%"></div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 3-RING RADAR VISUALIZER -->
+          <div class="bg-stone-950 text-white p-4 rounded-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] uppercase font-black tracking-wider text-orange-400">📡 Live 3-Ring Distance Radar</span>
+              <span id="zoneBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Zone 1: ≤2 km Padosi Ring
+              </span>
+            </div>
+
+            <!-- Visual Distance Track -->
+            <div class="relative h-12 bg-stone-900 rounded-xl border border-stone-800 flex items-center px-3 my-2">
+              <!-- Zone background bands -->
+              <div class="absolute inset-y-0 left-0 w-[22%] bg-emerald-500/15 border-r border-emerald-500/30 rounded-l-xl flex items-end p-1">
+                <span class="text-[8px] text-emerald-400 font-bold">0–2km</span>
+              </div>
+              <div class="absolute inset-y-0 left-[22%] w-[55%] bg-amber-500/10 border-r border-amber-500/30 flex items-end p-1">
+                <span class="text-[8px] text-amber-300 font-bold">2–7km (Formula Zone)</span>
+              </div>
+              <div class="absolute inset-y-0 left-[77%] w-[23%] bg-rose-500/15 rounded-r-xl flex items-end p-1">
+                <span class="text-[8px] text-rose-400 font-bold">>7km Surge</span>
+              </div>
+
+              <!-- Kitchen Pin -->
+              <div class="relative z-10 w-7 h-7 rounded-full bg-orange-600 text-white flex items-center justify-center text-xs font-bold shadow">
+                👩‍🍳
+              </div>
+
+              <!-- Moving Sam Pin -->
+              <div id="radarSamPin" class=" absolute z-20 transition-all duration-200 flex flex-col items-center" style="left: 16%;">
+                <div class="px-2 py-0.5 rounded-full bg-white text-stone-900 font-black text-[10px] shadow-md flex items-center space-x-1">
+                  <span id="pinIcon">🚶</span>
+                  <span id="pinDistText">1.5km</span>
+                </div>
+              </div>
+            </div>
+
+            <p id="formulaText" class="text-[11px] font-bold text-amber-300 mt-1">
+              Active Rule: Self-Pickup within 2 km = ₹0 Delivery Fee
+            </p>
+          </div>
+
+          <!-- SLIDERS: PLATES & DISTANCE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/80">
+              <div class="flex justify-between text-xs font-bold mb-2">
+                <span class="text-stone-600">Portions / Plates:</span>
+                <span id="platesLabel" class="text-orange-600 font-black">1 Plate</span>
+              </div>
+              <input type="range" id="platesSlider" min="1" max="5" value="1" oninput="updateLiveQuote()" class="w-full" />
+              <div class="flex justify-between text-[10px] text-stone-400 font-semibold mt-1">
+                <span>1 (Solo)</span>
+                <span>3 (Hostel Squad)</span>
+                <span>5 (Group)</span>
+              </div>
+            </div>
+
+            <div class="bg-stone-50 p-3 rounded-2xl border border-stone-200/80">
+              <div class="flex justify-between text-xs font-bold mb-2">
+                <span class="text-stone-600">Distance (D):</span>
+                <span id="distLabel" class="text-indigo-600 font-black">1.5 km</span>
+              </div>
+              <input type="range" id="distSlider" min="0.5" max="9.0" step="0.5" value="1.5" oninput="updateLiveQuote()" class="w-full" />
+              <div class="flex justify-between text-[10px] text-stone-400 font-semibold mt-1">
+                <span>0.5km</span>
+                <span>2km</span>
+                <span>4km</span>
+                <span>9km</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELIVERY MODE TOGGLE -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="setDeliveryMode('SELF_PICKUP')" id="btnSelfPick" class="py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-orange-600 bg-orange-50 text-orange-900 transition flex items-center justify-center space-x-1.5">
+              <span>🚶</span>
+              <span>Self-Pick / BYOT (₹0)</span>
+            </button>
+            <button type="button" onclick="setDeliveryMode('RIDER_DELIVERY')" id="btnRiderDel" class="py-2.5 px-3 rounded-2xl text-xs font-bold border border-stone-200 bg-white text-stone-600 transition flex items-center justify-center space-x-1.5">
+              <span>🛵</span>
+              <span>Rapido-Style Rider</span>
+            </button>
+          </div>
+
+          <!-- BILL & VISUAL REVENUE SPLIT BAR -->
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-stone-500 font-medium">Meal Value (Set by Home Cook):</span>
+              <span id="billFood" class="font-bold text-stone-800">₹39.0</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-stone-500 font-medium">Platform Handling Fee (Service Rev):</span>
+              <span id="billPlatform" class="font-bold text-stone-800">₹5.0</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-stone-500 font-medium">Distance Formula Delivery Fee:</span>
+              <span id="billDelivery" class="font-extrabold text-emerald-600">₹0 (FREE!)</span>
+            </div>
+
+            <div class="border-t border-stone-200 pt-2 flex justify-between items-baseline">
+              <span id="billTotalLabel" class="text-sm font-black text-stone-900">Sam Pays Total:</span>
+              <span id="billTotal" class="text-2xl font-black text-orange-600">₹44.0</span>
+            </div>
+
+            <!-- Visual Split Bar -->
+            <div class="pt-2">
+              <div class="flex justify-between text-[10px] font-extrabold uppercase mb-1">
+                <span class="text-orange-600">👩‍🍳 Cook: <span id="splitCook">₹33.15</span></span>
+                <span class="text-indigo-600">🛵 Rider: <span id="splitRider">₹0</span></span>
+                <span class="text-emerald-700">💰 Our Profit: <span id="splitProfit">+₹10.85</span></span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-stone-200">
+                <div id="barCook" class="bg-orange-500 h-full transition-all duration-300" style="width: 75%"></div>
+                <div id="barRider" class="bg-indigo-500 h-full transition-all duration-300" style="width: 0%"></div>
+                <div id="barProfit" class="bg-emerald-500 h-full transition-all duration-300" style="width: 25%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="text-[11px] font-black text-stone-600 uppercase">🌶️ Spice / Diet note (compulsory, Aunty sees this before packing)</label>
+            <select id="dietPreset" class="w-full mt-1 px-3 py-2 rounded-xl border-2 border-stone-200 text-xs font-bold" onchange="$('dietNote').value=this.value">
+              <option value="Normal spice, normal oil">Normal spice, normal oil</option>
+              <option value="Khana jyada tikha mat karna">Khana jyada tikha mat karna</option>
+              <option value="Less oil please">Less oil please</option>
+              <option value="No green chilli">No green chilli</option>
+            </select>
+            <input id="dietNote" value="Normal spice, normal oil" maxlength="200" class="w-full mt-1.5 px-3 py-2 rounded-xl border-2 border-stone-200 text-xs" placeholder="Or type your own note" />
+          </div>
+          <button onclick="placeOrderNow()" class="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white font-black py-3.5 rounded-2xl shadow-lg shadow-orange-500/30 transition transform active:scale-98 text-sm flex items-center justify-center space-x-2">
+            <span>⚡ Instant Order & Simulate UPI Split</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: SAVITA AUNTY'S 1-TIME FEED-ID (ZERO FRICTION) -->
+    <!-- ========================================================= -->
+    <section id="view-savita" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl p-7 border border-stone-200 shadow-xl">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+          <div>
+            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-3 py-1 rounded-full uppercase">
+              ✓ No Intern Visit • ✓ No Joining Fee • ✓ List Anytime
+            </span>
+            <h2 id="postHeading" class="text-2xl font-black text-stone-900 mt-2">Savita Aunty's 10-Second Meal Post</h2>
+            <p id="postSub" class="text-xs text-stone-500 mt-0.5">Create your Feed-ID once with OTP + UPI. Sell surplus breakfast, early lunch, or dinner whenever you want!</p>
+          </div>
+          <div class="text-4xl">👩‍🍳</div>
+        </div>
+
+        <div id="postAsBanner" class="hidden mt-4 bg-orange-50 border border-orange-200 rounded-2xl px-4 py-2.5 text-xs text-orange-950">
+          🪪 Posting as <span id="postAsName" class="font-black"></span> · Feed-ID <span id="postAsId" class="font-black text-indigo-600 break-all"></span>
+          <span class="block text-[11px] text-orange-800 font-medium mt-0.5">Name, colony and UPI come from your ID. Change them from the <button type="button" onclick="switchTab('myid')" class="underline font-bold">My ID</button> tab.</span>
+        </div>
+
+        <form onsubmit="createNewMeal(event)" class="mt-5 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Home Cook Name</label>
+              <input id="fCookName" type="text" value="Savita Aunty" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold" required />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Colony / Society</label>
+              <input id="fArea" type="text" value="Shanti Vihar Colony" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold" required />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Direct UPI ID (85% Instant)</label>
+              <input id="fUpi" type="text" value="savita@okaxis" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold text-indigo-600" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Today's Surplus Dish Name</label>
+            <input id="fDish" type="text" value="Special Rajma Chawal + Jeera Aloo + 4 Ghee Rotis" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-bold text-stone-900" required />
+          </div>
+
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Standardized Portion Details (Serves 1)</label>
+            <input id="fPortion" type="text" value="150 ml Rajma, 100 ml Sabzi, Rice & 4 Rotis (Serves 1)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300" required />
+          </div>
+
+          <div class="grid grid-cols-3 gap-3.5">
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Price (₹29–₹199)</label>
+              <input id="fPrice" type="number" min="29" max="199" value="45" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-orange-400 font-black text-orange-600 text-base" required />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Extra Plates</label>
+              <input id="fPlates" type="number" min="1" max="15" value="4" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-bold text-base" required />
+            </div>
+            <div>
+              <label class="font-bold text-stone-700 block mb-1">Cooked Time Tag</label>
+              <input id="fTime" type="text" value="Cooked Fresh Just Now" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold text-emerald-700" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-stone-700 block mb-1">Zero-Cost Packaging Option (Pure Connector Model)</label>
+            <select id="fPack" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold bg-stone-50">
+              <option value="Home Silver Foil / Panni OR Bring Your Own Tiffin (BYOT)">Home Silver Foil / Panni OR Bring Your Own Tiffin (BYOT)</option>
+              <option value="Bring Your Own Tiffin (BYOT Only - Zero Plastic Cost)">Bring Your Own Tiffin (BYOT Only - Zero Plastic Cost)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-stone-900 to-stone-800 hover:from-orange-600 hover:to-amber-600 text-white font-black py-3.5 rounded-2xl shadow-lg transition text-sm">
+            🚀 Publish to Local Feed-ID Radar (Auto-Vanishes in 4 Hrs)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: RAPIDO RIDER SUBSCRIPTION & ANTI-SCAM CONSENSUS -->
+    <!-- ========================================================= -->
+    <section id="view-rider" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Card 1: Rapido Captain Pass Model -->
+      <div id="passCard" class="bg-white rounded-3xl p-6 border border-stone-200 shadow-lg flex flex-col justify-between">
+        <div>
+          <span id="passBadge" class="bg-indigo-100 text-indigo-800 text-[10px] font-black px-3 py-1 rounded-full uppercase">
+            Digital Product Revenue • Zero Fixed Salaries
+          </span>
+          <h3 class="text-xl font-black text-stone-900 mt-2.5">🛵 Rapido-Style "Captain Pass" (₹19/Day)</h3>
+          <p id="passDesc" class="text-xs text-stone-500 mt-1 leading-relaxed">
+            Why burn VC money on idle riders? College scooty owners & part-time gig workers buy a <strong>₹19 Daily Pass</strong> and keep <strong>100% of customer delivery fees (₹15–₹45/order)</strong>!
+          </p>
+
+          <div class="mt-4 bg-gradient-to-br from-indigo-950 to-stone-900 text-white rounded-2xl p-4 text-xs space-y-2.5 shadow-md">
+            <div class="flex justify-between items-center">
+              <span class="text-indigo-200">Daily Subscription Pass Price:</span>
+              <span class="font-black text-base text-amber-400">₹19 / active day</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-indigo-200">Aapnapan Delivery Commission:</span>
+              <span class="font-black text-emerald-400">0% (Rider keeps 100% fee!)</span>
+            </div>
+            <div id="passClusterRow" class="flex justify-between items-center border-t border-white/10 pt-2">
+              <span class="text-indigo-200">100 Riders in Patna Cluster:</span>
+              <span class="font-black text-white">+₹57,000/mo Pure Profit</span>
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-1.5 text-xs">
+            <label id="riderNameLabel" for="riderNameInput" class="font-bold text-stone-700 block">Rider Name / College ID:</label>
+            <input id="riderNameInput" type="text" value="Vikram (Hostel Scooty Rider)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-semibold" />
+          </div>
+        </div>
+
+        <button id="buyPassBtn" onclick="buyRiderPass()" class="mt-5 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl shadow-md transition text-xs">
+          ⚡ Activate ₹19 Captain Pass (+₹19 Instant Product Revenue)
+        </button>
+      </div>
+
+      <!-- Card 2: Multi-Buyer Consensus (Anti-Refund Scam Engine) -->
+      <div id="consensusCard" class="bg-white rounded-3xl p-6 border border-stone-200 shadow-lg flex flex-col justify-between">
+        <div>
+          <span class="bg-rose-100 text-rose-800 text-[10px] font-black px-3 py-1 rounded-full uppercase">
+            Anti-Loophole Shield • Zero Fake Refunds
+          </span>
+          <h3 class="text-xl font-black text-stone-900 mt-2.5">🛡️ Multi-Buyer Consensus Lock</h3>
+          <p class="text-xs text-stone-500 mt-1 leading-relaxed">
+            How do we stop students from eating Savita Aunty's ₹39 meal and falsely claiming <em>"Food was stale, refund my money"</em>?
+          </p>
+
+          <div class="mt-4 bg-stone-50 border border-stone-200 rounded-2xl p-4 text-xs space-y-2">
+            <p>✅ <strong>1. Spot-Check at Handover:</strong> Check aroma/freshness at pickup. Once consumed, zero cash refund.</p>
+            <p>✅ <strong>2. Batch Consensus Math:</strong> Savita Aunty sold 3 plates from the same kadhai. If <strong>2 buyers rate 5★</strong> and <strong>1 buyer claims "Stale"</strong>, our algorithm blocks the scammer and protects Aunty's ₹33 payout!</p>
+          </div>
+
+          <div id="consensusBox" class="mt-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-xs text-emerald-950 font-bold leading-relaxed">
+            👆 Click the buttons below to live-test our Anti-Scam Consensus Algorithm in front of the judges!
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <button onclick="triggerConsensus('RATE_5_STAR')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 px-3 rounded-2xl text-xs shadow transition">
+            ⭐ Genuine Buyer Rates 5★
+          </button>
+          <button onclick="triggerConsensus('REPORT_STALE_SCAM_ATTEMPT')" class="bg-rose-600 hover:bg-rose-700 text-white font-black py-3 px-3 rounded-2xl text-xs shadow transition">
+            🤥 Scammer Claims Fake Refund
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: GTM STRATEGY PASSES & LIVE PROFIT LEDGER -->
+    <!-- ========================================================= -->
+    <section id="view-gtm" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-md card-lift">
+          <span class="bg-orange-100 text-orange-800 text-[10px] font-black px-3 py-1 rounded-full">TARGET 1: PG / HOSTEL STUDENTS</span>
+          <h4 class="text-lg font-black mt-3">☕ Chai Tapri QR + Ambassadors</h4>
+          <p class="text-xs text-stone-500 mt-1">QR-code flyers at local tea stalls (tapris) near colleges where students hang out daily.</p>
+          <div class="mt-4 p-3.5 bg-orange-50 rounded-2xl border border-orange-200 text-xs">
+            <p class="font-black text-orange-950">Conversion Strategy:</p>
+            <p class="text-orange-800 mt-0.5"><strong>"Taste of Home" Trial:</strong> First 3-day cluster subscription pass at a <strong>50% discount</strong>!</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-md card-lift">
+          <span class="bg-indigo-100 text-indigo-800 text-[10px] font-black px-3 py-1 rounded-full">TARGET 2: OFFICE WORKERS</span>
+          <h4 class="text-lg font-black mt-3">🏢 Tech-Park Pop-Ups & 3km Ads</h4>
+          <p class="text-xs text-stone-500 mt-1">Lunch-hour tasting kiosks in corporate parks + geo-targeted LinkedIn & Insta ads within 3km.</p>
+          <div class="mt-4 p-3.5 bg-indigo-50 rounded-2xl border border-indigo-200 text-xs">
+            <p class="font-black text-indigo-950">Conversion Strategy:</p>
+            <p class="text-indigo-800 mt-0.5"><strong>3-Colleague Squad Discount:</strong> 15% Off when 3 office friends subscribe together (>₹99 = Free Delivery!).</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-md card-lift">
+          <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-3 py-1 rounded-full">TARGET 3: FAMILIES NOT COOKING</span>
+          <h4 class="text-lg font-black mt-3">👨‍👩‍👧‍👦 RWA WhatsApp & Society Ads</h4>
+          <p class="text-xs text-stone-500 mt-1">Apartment WhatsApp groups + FB ads focusing on "healthy family dinners without prep".</p>
+          <div class="mt-4 p-3.5 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs">
+            <p class="font-black text-emerald-950">Conversion Strategy:</p>
+            <p class="text-emerald-800 mt-0.5"><strong>"Weekend Off" Package:</strong> Discounted Fri–Sun family dinner trial to build trust in hygiene & taste.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Revenue & Profit Ledger -->
+      <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-lg">
+        <h3 class="text-lg font-black text-stone-900">💰 Live Venture Revenue & Unit Profit Ledger</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-xs">
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
+            <p class="text-stone-500 font-bold">Total Orders Completed</p>
+            <p id="statOrders" class="text-3xl font-black text-stone-900 mt-1">0</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200">
+            <p class="text-orange-900 font-bold">Service Revenue Profit</p>
+            <p id="statServiceRev" class="text-3xl font-black text-orange-600 mt-1">₹0</p>
+            <p class="text-[10px] text-orange-700 font-semibold mt-0.5">15% Feed-ID Cut + ₹5–7 Platform Fee</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <p class="text-indigo-900 font-bold">Product Revenue Profit</p>
+            <p id="statProductRev" class="text-3xl font-black text-indigo-600 mt-1">₹0</p>
+            <p class="text-[10px] text-indigo-700 font-semibold mt-0.5">₹19 Rider Captain Passes & Digital Passes</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-950 text-white">
+            <p class="text-emerald-300 font-bold">Total Net Profit Earned</p>
+            <p id="statTotalProfit" class="text-3xl font-black text-emerald-400 mt-1">₹0</p>
+            <p class="text-[10px] text-emerald-200 font-semibold mt-0.5">100% Asset-Light • Zero Burn</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MY ID: digital ID card + edit details (all 3 roles)         -->
+    <!-- ========================================================= -->
+    <section id="view-tiffin" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-stone-200 p-5 shadow-sm">
+        <h2 class="text-xl font-black text-stone-900">📅 Monthly Micro-Tiffin <span class="text-xs font-bold text-orange-600">only 3–4 subscribers per Aunty</span></h2>
+        <p class="text-xs text-stone-500 mt-1">12% platform fee, 88% goes to the cook. If she is sick, tap once and a 4.5★+ neighbour covers the meals.</p>
+        <div id="tiffinList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"></div>
+      </div>
+      <div id="tiffinCookPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onsubmit="createTiffin(event)" class="bg-white rounded-3xl border border-stone-200 p-5 shadow-sm space-y-2">
+          <h3 class="font-black text-stone-900">👩‍🍳 Open my Micro-Tiffin</h3>
+          <input id="tfName" placeholder="Cook name" required class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 text-sm" />
+          <input id="tfArea" placeholder="Area / colony" required value="Shanti Vihar Colony" class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 text-sm" />
+          <input id="tfUpi" placeholder="UPI ID" required value="aunty@okaxis" class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 text-sm" />
+          <div class="flex gap-2">
+            <input id="tfPrice" type="number" min="500" value="2000" required class="w-1/2 px-3 py-2 rounded-xl border-2 border-stone-200 text-sm" title="₹ per subscriber per month" />
+            <select id="tfSeats" class="w-1/2 px-3 py-2 rounded-xl border-2 border-stone-200 text-sm"><option>4</option><option>3</option><option>2</option><option>1</option></select>
+          </div>
+          <textarea id="tfMenu" rows="4" required class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 text-sm" placeholder="Weekly menu, one line per day">Mon: Dal + Rice + 3 Roti
+Tue: Rajma Chawal
+Wed: Kadhi + Rice
+Thu: Chole + Roti
+Fri: Veg Pulao + Dahi
+Sat: Paneer + Roti
+Sun: Khichdi + Papad</textarea>
+          <button class="w-full bg-stone-900 text-white font-black py-2.5 rounded-xl text-sm">Publish menu and open seats</button>
+        </form>
+        <div class="bg-white rounded-3xl border border-stone-200 p-5 shadow-sm">
+          <h3 class="font-black text-stone-900">📋 Aunty's order screen</h3>
+          <p class="text-[11px] text-stone-500 mb-2">Every spice note shows here before she packs.</p>
+          <div id="cookOrders" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-myid" class="hidden max-w-2xl mx-auto">
+      <div id="idWelcome" class="hidden mb-4 bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-5">
+        <p class="text-lg font-black text-emerald-950" id="idWelcomeTitle">Your ID is ready! 🎉</p>
+        <p class="text-xs text-emerald-900 font-medium mt-0.5" id="idWelcomeSub"></p>
+        <button type="button" id="idWelcomeCta" onclick="goHome()" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-3 rounded-2xl shadow transition active:scale-95"></button>
+      </div>
+      <div id="idCardWrap"></div>
+      <div id="idEditWrap" class="hidden bg-white rounded-3xl p-6 sm:p-7 border border-stone-200 shadow-xl">
+        <h2 class="text-xl font-black text-stone-900">Edit your details</h2>
+        <p class="text-xs text-stone-500 mt-0.5 font-medium">Your ID and verified mobile number stay the same.</p>
+        <div id="idEditForm" class="mt-4"></div>
+      </div>
+    </section>
+
+  </main>
+  </div><!-- /appShell -->
+
+  <!-- Small toast for quick messages -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] max-w-[90vw] bg-stone-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl"></div>
+
+  <!-- SLEEK GPAY-STYLE ORDER RECEIPT MODAL -->
+  <div id="receiptModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 transform transition-all">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
+        ✅
+      </div>
+      <h3 class="text-xl font-black text-center text-stone-900 mt-3" id="modalTitle">Order Confirmed!</h3>
+      <p class="text-xs text-center text-stone-500 mt-0.5" id="modalSubtitle">Instant UPI Split Completed</p>
+
+      <div id="modalBody" class="mt-4 bg-stone-50 rounded-2xl p-4 border border-stone-200 text-xs space-y-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <button onclick="closeModal()" class="mt-5 w-full bg-stone-900 hover:bg-orange-600 text-white font-black py-3 rounded-2xl text-xs transition">
+        Awesome! Continue Demo 🚀
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let allMeals = [];
+    let selectedMeal = null;
+    let currentDeliveryMode = "SELF_PICKUP";
+    let activeFilter = "ALL";
+
+    // Food visual helper so cards look super appetizing
+    function getFoodVisual(dishName, price) {
+      const lower = dishName.toLowerCase();
+      if (lower.includes("puri") || lower.includes("jeera")) {
+        return { emoji: "🥘", tag: "Breakfast Hit", bg: "from-amber-500 to-orange-600" };
+      }
+      if (lower.includes("paratha")) {
+        return { emoji: "🫓", tag: "Student Favorite", bg: "from-orange-500 to-red-600" };
+      }
+      if (lower.includes("paneer") || price > 99) {
+        return { emoji: "🍲", tag: "Free Delivery >₹99", bg: "from-emerald-600 to-teal-700" };
+      }
+      return { emoji: "🍛", tag: "Early Home Lunch", bg: "from-rose-500 to-orange-600" };
+    }
+
+    // Live ticking countdown timer
+    let timerSeconds = 3 * 3600 + 58 * 60 + 42;
+    setInterval(() => {
+      if (timerSeconds > 0) timerSeconds--;
+      const h = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('liveTimerDisplay');
+      if (el) el.innerText = `${h}:${m}:${s}`;
+    }, 1000);
+
+    const TAB_ON = "px-4 py-2.5 rounded-xl font-extrabold text-xs md:text-sm bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-500/20 transition";
+    const TAB_OFF = "px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm text-stone-600 hover:bg-stone-100 transition";
+
+    function switchTab(tab) {
+      ['sam', 'savita', 'tiffin', 'rider', 'gtm', 'myid'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) { btn.className = TAB_OFF; btn.removeAttribute('aria-current'); }
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const active = document.getElementById(`tab-${tab}`);
+      if (active) { active.className = TAB_ON; active.setAttribute('aria-current', 'page'); }
+      document.getElementById('filterBar').style.display = tab === 'sam' ? 'flex' : 'none';
+      if (tab !== 'myid') justRegistered = false;   // the "ID is ready" banner is shown only once
+      if (tab === 'gtm') refreshStats();
+      if (tab === 'tiffin') loadTiffins();
+      if (tab === 'myid') renderIdCard();
+    }
+
+    function setFilter(flt) {
+      activeFilter = flt;
+      ['ALL', 'UNDER50', 'FREE_DEL'].forEach(k => {
+        document.getElementById(`flt-${k}`).className = k === flt
+          ? "px-3 py-1.5 rounded-xl font-bold bg-stone-900 text-white"
+          : "px-3 py-1.5 rounded-xl font-bold bg-white border border-stone-200 text-stone-600 hover:bg-orange-50";
+      });
+      renderMeals();
+    }
+
+    async function loadMeals() {
+      let data;
+      try {
+        const res = await fetch('/api/meals');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      } catch (err) {
+        document.getElementById('mealsContainer').innerHTML =
+          `<div class="col-span-2 p-10 bg-white rounded-3xl text-center text-stone-500 font-bold text-sm">
+            Server se connect nahi ho paaya 😕<br>
+            <span class="text-xs font-semibold">Run <code class="bg-stone-100 px-1.5 py-0.5 rounded">uvicorn backend:app --reload</code> and open <code class="bg-stone-100 px-1.5 py-0.5 rounded">http://127.0.0.1:8000</code></span>
+          </div>`;
+        return;
+      }
+      allMeals = data.meals;
+      if (!selectedMeal || !allMeals.find(m => m.meal_id === selectedMeal.meal_id)) {
+        selectedMeal = allMeals[0] || null;
+      }
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const box = document.getElementById('mealsContainer');
+      let filtered = allMeals;
+      if (activeFilter === 'UNDER50') filtered = allMeals.filter(m => m.price_inr <= 49);
+      if (activeFilter === 'FREE_DEL') filtered = allMeals.filter(m => m.price_inr > 99);
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="col-span-2 p-10 bg-white rounded-3xl text-center text-stone-400 font-bold">No meals match this filter. Click 'All Meals' or 'Reset Demo'!</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(m => {
+        const isSel = selectedMeal && selectedMeal.meal_id === m.meal_id;
+        const vis = getFoodVisual(m.dish_name, m.price_inr);
+        return `
+          <div onclick="selectMeal('${m.meal_id}')" class="card-lift cursor-pointer bg-white rounded-3xl p-5 border-2 ${isSel ? 'border-orange-600 ring-4 ring-orange-500/15' : 'border-stone-200/90'} shadow-md flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <!-- Top Visual Banner -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${vis.bg} text-white flex items-center justify-center text-2xl shadow-sm">
+                    ${vis.emoji}
+                  </div>
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-orange-100 text-orange-800">${vis.tag}</span>
+                    <p class="text-[11px] font-bold text-stone-500 mt-0.5">⏱️ ${esc(m.cooked_at_label)}</p>
+                  </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-xl border border-emerald-200">
+                  ★ ${m.cook_rating} <span class="text-[10px] font-semibold">(${m.happy_buyers_count})</span>
+                </span>
+              </div>
+
+              <h3 class="text-base font-black text-stone-900 mt-3 leading-snug">${esc(m.dish_name)}</h3>
+              <p class="text-xs text-stone-500 mt-1 font-medium leading-relaxed">${esc(m.portion_details)}</p>
+
+              <div class="mt-3.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/70 text-[11px] space-y-1 text-stone-600">
+                <p class="truncate">🆔 <strong>Feed-ID:</strong> <span class="text-indigo-600 font-bold">${esc(m.feed_id)}</span></p>
+                <p>👩‍🍳 <strong>Home Kitchen:</strong> <span class="font-bold text-stone-800">${esc(m.cook_name)}</span> (${esc(m.area_name)})</p>
+                <p>🛍️ <strong>Packaging:</strong> ${esc(m.packaging_note)}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-extrabold text-stone-400 block">Cook's Price</span>
+                <div class="flex items-baseline space-x-1.5">
+                  <span class="text-2xl font-black text-orange-600">₹${m.price_inr}</span>
+                  <span class="text-[11px] text-emerald-700 font-extrabold bg-emerald-50 px-2 py-0.5 rounded-md">${m.plates_left} plates left</span>
+                </div>
+              </div>
+              <span class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${isSel ? 'bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">
+                ${isSel ? '⚡ Active in Simulator' : 'Simulate Math →'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateLiveQuote();
+    }
+
+    function selectMeal(mealId) {
+      selectedMeal = allMeals.find(m => m.meal_id === mealId);
+      renderMeals();
+    }
+
+    function setDeliveryMode(mode) {
+      currentDeliveryMode = mode;
+      if (mode === 'SELF_PICKUP') {
+        document.getElementById('btnSelfPick').className = "py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-orange-600 bg-orange-50 text-orange-900 transition flex items-center justify-center space-x-1.5";
+        document.getElementById('btnRiderDel').className = "py-2.5 px-3 rounded-2xl text-xs font-bold border border-stone-200 bg-white text-stone-600 transition flex items-center justify-center space-x-1.5";
+      } else {
+        document.getElementById('btnRiderDel').className = "py-2.5 px-3 rounded-2xl text-xs font-extrabold border-2 border-orange-600 bg-orange-50 text-orange-900 transition flex items-center justify-center space-x-1.5";
+        document.getElementById('btnSelfPick').className = "py-2.5 px-3 rounded-2xl text-xs font-bold border border-stone-200 bg-white text-stone-600 transition flex items-center justify-center space-x-1.5";
+      }
+      updateLiveQuote();
+    }
+
+    async function updateLiveQuote() {
+      if (!selectedMeal) return;
+      const plates = parseInt(document.getElementById('platesSlider').value);
+      const dist = parseFloat(document.getElementById('distSlider').value);
+
+      document.getElementById('calcDishTitle').innerText = selectedMeal.dish_name;
+      document.getElementById('calcFeedIdSub').innerText = `Feed-ID: ${selectedMeal.feed_id} • ${selectedMeal.cook_name}`;
+      document.getElementById('calcBasePriceBadge').innerText = `₹${selectedMeal.price_inr}`;
+      document.getElementById('platesLabel').innerText = `${plates} Plate${plates > 1 ? 's' : ''}`;
+      document.getElementById('distLabel').innerText = `${dist} km`;
+
+      // Auto-switch to rider if distance > 2 km
+      if (dist > 2.0 && currentDeliveryMode === 'SELF_PICKUP') {
+        setDeliveryMode('RIDER_DELIVERY');
+        return;
+      }
+
+      // Update Radar Pin Position & Zone Badge
+      const pctLeft = Math.min(84, Math.max(8, (dist / 9.0) * 82));
+      document.getElementById('radarSamPin').style.left = `${pctLeft}%`;
+      document.getElementById('pinDistText').innerText = `${dist}km`;
+      document.getElementById('pinIcon').innerText = currentDeliveryMode === 'SELF_PICKUP' ? '🚶' : '🛵';
+
+      const zBadge = document.getElementById('zoneBadge');
+      if (dist <= 2.0) {
+        zBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        zBadge.innerText = "Zone 1: ≤2 km Padosi Ring";
+      } else if (dist <= 7.0) {
+        zBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        zBadge.innerText = "Zone 2: 2–7 km Formula Ring";
+      } else {
+        zBadge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30";
+        zBadge.innerText = "Zone 3: >7 km Extra Surge Ring";
+      }
+
+      // Update ₹99 Free Delivery Progress Bar
+      const foodTotal = selectedMeal.price_inr * plates;
+      const pctUnlock = Math.min(100, Math.round((foodTotal / 100) * 100));
+      document.getElementById('unlockProgressBar').style.width = `${pctUnlock}%`;
+      document.getElementById('unlockPctBadge').innerText = `${pctUnlock}%`;
+      if (foodTotal > 99) {
+        document.getElementById('unlockStatusText').innerHTML = `🎉 <span class="text-emerald-700">UNLOCKED! Order > ₹99 = FREE Delivery (≤3km)!</span>`;
+      } else {
+        const diff = Math.ceil(100 - foodTotal);
+        document.getElementById('unlockStatusText').innerText = `🔓 Add ₹${diff} more (slide plates) for FREE Rider Delivery!`;
+      }
+
+      // Fetch exact math from backend
+      const res = await fetch(`/api/quote?unit_price=${selectedMeal.price_inr}&plates=${plates}&distance_km=${dist}&delivery_mode=${currentDeliveryMode}`);
+      const q = await res.json();
+
+      document.getElementById('formulaText').innerText = `⚡ ${q.formula_explanation}`;
+      document.getElementById('billFood').innerText = `₹${q.food_total_inr}`;
+      document.getElementById('billPlatform').innerText = `₹${q.platform_handling_fee_inr}`;
+      document.getElementById('billDelivery').innerText = q.customer_delivery_fee_inr === 0 ? "₹0 (FREE!)" : `₹${q.customer_delivery_fee_inr}`;
+      document.getElementById('billTotal').innerText = `₹${q.customer_total_payable_inr}`;
+
+      document.getElementById('splitCook').innerText = `₹${q.cook_upi_payout_85pct_inr}`;
+      document.getElementById('splitRider').innerText = `₹${q.rider_100pct_delivery_earning_inr}`;
+      document.getElementById('splitProfit').innerText = `+₹${q.aapnapan_net_profit_inr}`;
+
+      const total = q.customer_total_payable_inr || 1;
+      document.getElementById('barCook').style.width = `${Math.round((q.cook_upi_payout_85pct_inr / total) * 100)}%`;
+      document.getElementById('barRider').style.width = `${Math.round((q.rider_100pct_delivery_earning_inr / total) * 100)}%`;
+      document.getElementById('barProfit').style.width = `${Math.round((q.aapnapan_net_profit_inr / total) * 100)}%`;
+    }
+
+    function showReceiptModal(title, subtitle, htmlContent) {
+      if (window.confetti) {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      }
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalSubtitle').innerText = subtitle;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      const m = document.getElementById('receiptModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('receiptModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function placeOrderNow() {
+      if (!selectedMeal) return;
+      const plates = parseInt(document.getElementById('platesSlider').value);
+      const dist = parseFloat(document.getElementById('distSlider').value);
+
+      const res = await fetch('/api/orders/place', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          meal_id: selectedMeal.meal_id,
+          customer_name: displayName(),
+          plates: plates,
+          distance_km: dist,
+          delivery_mode: currentDeliveryMode,
+          dietary_note: ($('dietNote').value || '').trim() || 'Normal spice, normal oil'
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail);
+        return;
+      }
+
+      const data = await res.json();
+      const e = data.economics;
+      showReceiptModal(
+        `Order ${data.order_id} Successful!`,
+        `${data.dish_name} • ${plates} Plate(s) @ ${dist} km`,
+        `
+          <div class="flex justify-between py-1 border-b border-stone-200">
+            <span class="text-stone-500">${esc(displayName())} Paid Total:</span>
+            <span class="font-black text-stone-900">₹${e.customer_total_payable_inr}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-stone-200">
+            <span class="text-stone-500">👩‍🍳 ${esc(data.cook_name)} UPI Credited (85%):</span>
+            <span class="font-bold text-orange-600">₹${e.cook_upi_payout_85pct_inr}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-stone-200">
+            <span class="text-stone-500">📋 Note shown to Aunty:</span><span class="font-bold">${esc(data.dietary_note)}</span></div>${e.fssai_installment_inr ? `<div class="flex justify-between py-1 border-b border-stone-200 text-xs"><span class="text-stone-500">🧾 FSSAI Form-A instalment (of ₹100):</span><span class="font-bold">−₹${e.fssai_installment_inr}</span></div>` : ""}<div class="flex justify-between py-1 border-b border-stone-200"><span class="text-stone-500">🛵 Rider Delivery Earning (100%):</span>
+            <span class="font-bold text-indigo-600">₹${e.rider_100pct_delivery_earning_inr}</span>
+          </div>
+          <div class="flex justify-between py-1.5 bg-emerald-100/80 px-2.5 rounded-xl text-emerald-950 font-black">
+            <span>💰 Aapnapan Pure Net Profit:</span>
+            <span>+₹${e.aapnapan_net_profit_inr} (Zero Burn!)</span>
+          </div>
+        `
+      );
+      loadMeals();
+      refreshStats();
+    }
+
+    async function createNewMeal(e) {
+      e.preventDefault();
+      const payload = {
+        cook_name: document.getElementById('fCookName').value,
+        area_name: document.getElementById('fArea').value,
+        upi_id: document.getElementById('fUpi').value,
+        dish_name: document.getElementById('fDish').value,
+        portion_details: document.getElementById('fPortion').value,
+        price_inr: parseFloat(document.getElementById('fPrice').value),
+        plates_left: parseInt(document.getElementById('fPlates').value),
+        packaging_note: document.getElementById('fPack').value,
+        cooked_at_label: document.getElementById('fTime').value
+      };
+
+      let res;
+      try {
+        res = await fetch('/api/meals/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        showToast('Server se connect nahi ho paaya. Please try again.');
+        return;
+      }
+      if (!res.ok) {
+        showToast('Meal post nahi hua. Price ₹29–₹199 aur plates 1–15 check karo.');
+        return;
+      }
+      const data = await res.json();
+      showReceiptModal(
+        "Meal Live on Feed-ID Radar!",
+        `Feed-ID: ${data.feed_id}`,
+        `${data.price_capped ? `<p class="text-center text-amber-700 font-black mb-2">Price capped at ₹${data.market_cap_inr} (market-linked ceiling)</p>` : ''}<p class="text-center text-stone-700 font-semibold">Your surplus home meal is now live for students & neighbours within 7 km and will auto-vanish in 4 hours!</p>`
+      );
+      switchTab('sam');
+      loadMeals();
+    }
+
+    async function buyRiderPass() {
+      const name = document.getElementById('riderNameInput').value;
+      let res;
+      try {
+        res = await fetch('/api/riders/buy-pass', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rider_name: name, vehicle_type: (currentUser && currentUser.vehicleType) || "Scooty" })
+        });
+      } catch (err) {
+        showToast('Server se connect nahi ho paaya. Please try again.');
+        return;
+      }
+      if (!res.ok) { showToast('Pass activate nahi hua. Dobara try karo.'); return; }
+      const data = await res.json();
+      const revenueLine = isDemo
+        ? `<p class="font-bold text-emerald-800 bg-emerald-50 p-2.5 rounded-xl">+₹19.00 Pure Digital Product Revenue added to Aapnapan!</p>`
+        : `<p class="font-bold text-emerald-800 bg-emerald-50 p-2.5 rounded-xl">✓ ₹19 Captain Pass active for today. Ride safe, Captain!</p>`;
+      showReceiptModal(
+        `Captain Pass Activated (${data.pass_id})`,
+        `Rider: ${data.rider_name}`,
+        `
+          ${revenueLine}
+          <p class="text-stone-600 mt-2">${esc(data.benefit)}</p>
+        `
+      );
+      refreshStats();
+    }
+
+    async function triggerConsensus(action) {
+      const mealId = selectedMeal ? selectedMeal.meal_id : "MEAL_SAVITA_39";
+      const res = await fetch('/api/consensus/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ meal_id: mealId, action: action })
+      });
+      const data = await res.json();
+      const box = document.getElementById('consensusBox');
+      box.innerText = data.message;
+      box.className = action === 'RATE_5_STAR'
+        ? "mt-4 p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-xs text-emerald-950 font-bold leading-relaxed"
+        : "mt-4 p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 text-xs text-rose-950 font-bold leading-relaxed";
+      loadMeals();
+    }
+
+    async function refreshStats() {
+      const res = await fetch('/api/dashboard/stats');
+      const s = await res.json();
+      document.getElementById('topNetProfit').innerText = `₹${s.total_aapnapan_net_profit_inr}`;
+      document.getElementById('statOrders').innerText = s.total_orders;
+      document.getElementById('statServiceRev').innerText = `₹${s.order_service_profit_inr}`;
+      document.getElementById('statProductRev').innerText = `₹${s.rider_pass_product_revenue_inr}`;
+      document.getElementById('statTotalProfit').innerText = `₹${s.total_aapnapan_net_profit_inr}`;
+    }
+
+    async function resetDemo() {
+      await fetch('/api/demo/reset', { method: 'POST' });
+      loadMeals();
+      refreshStats();
+    }
+
+    window.onload = () => {
+      initAuth();
+    };
+  </script>
+
+  <!-- ===================================================== -->
+  <!-- LOGIN, ROLES & ID CREATION                              -->
+  <!-- ===================================================== -->
+  <script>
+    /* ---------- tiny helpers ---------- */
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    const $ = id => document.getElementById(id);
+
+    // localStorage with an in-memory fallback (private windows / blocked storage)
+    const memStore = {};
+    const store = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw !== null) return JSON.parse(raw);
+        } catch (e) { /* fall through */ }
+        return key in memStore ? memStore[key] : fallback;
+      },
+      set(key, value) {
+        memStore[key] = value;
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* memory only */ }
+      },
+      remove(key) {
+        delete memStore[key];
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+      }
+    };
+    const USERS_KEY = 'aapnapan_users_v1';
+    const SESSION_KEY = 'aapnapan_session_v1';
+    const DEMO_OTP = '1234';
+
+    let toastTimer = null;
+    function hideToast() { clearTimeout(toastTimer); $('toast').classList.add('hidden'); }
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    /* ---------- roles ---------- */
+    const ROLES = {
+      AUNTY: {
+        emoji: '👩‍🍳', title: 'Aunty', sub: 'Home Cook', grad: 'from-orange-500 to-red-600',
+        blurb: 'Sell your extra ghar ka khana. No joining fee, list anytime.',
+        idLabel: 'Feed-ID', formTitle: 'Make your Feed-ID',
+        formSub: 'One-time setup. Your Feed-ID is how neighbours find your kitchen, and your UPI gets 85% of every plate instantly.',
+        home: 'savita', cta: "🍲 Post my first meal →"
+      },
+      DRIVER: {
+        emoji: '🛵', title: 'Driver', sub: 'Delivery Captain', grad: 'from-indigo-500 to-indigo-800',
+        blurb: 'Deliver nearby meals and keep 100% of the delivery fee.',
+        idLabel: 'Captain ID', formTitle: 'Make your Captain ID',
+        formSub: 'We need your vehicle and licence details so customers and aunties can trust who is at the door.',
+        home: 'rider', cta: '⚡ Go to my Captain Pass →'
+      },
+      CUSTOMER: {
+        emoji: '😋', title: 'Customer', sub: 'Hungry Neighbour', grad: 'from-emerald-500 to-teal-700',
+        blurb: 'Find fresh home-cooked meals near you, starting at ₹29.',
+        idLabel: 'Customer ID', formTitle: 'Quick sign-up',
+        formSub: 'Just three things: your name, number and where to deliver. That is all.',
+        home: 'sam', cta: '🍛 See meals near me →'
+      }
+    };
+
+    /* ---------- validators (return '' when OK, else the error message) ---------- */
+    const clean = v => String(v ?? '').trim();
+    const compact = v => clean(v).toUpperCase().replace(/[\s-]/g, '');
+    const V = {
+      name: v => /^[A-Za-zऀ-ॿ][A-Za-zऀ-ॿ .'-]{1,39}$/.test(clean(v)) ? '' : 'Enter your real name (2–40 letters).',
+      phone: v => /^[6-9]\d{9}$/.test(clean(v)) ? '' : 'Enter a valid 10-digit mobile number.',
+      text: (min, msg) => v => clean(v).length >= min ? '' : msg,
+      upi: v => /^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(clean(v)) ? '' : 'Enter a valid UPI ID like name@okaxis.',
+      vehicleNo: v => {
+        const x = compact(v);
+        return (/^[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{4}$/.test(x) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(x))
+          ? '' : 'Enter a valid vehicle number like BR01AB1234.';
+      },
+      licence: v => /^[A-Z0-9]{10,16}$/.test(compact(v)) ? '' : 'Enter your driving licence number (10–16 letters/digits).'
+    };
+
+    /* ---------- the fields each role fills in ----------
+       type: text | tel | choice | checkbox | location | locked
+       short = label used on the ID card; showIf hides (and skips validation for) a field. */
+    const PACK_OPTIONS = [
+      ['Home Silver Foil / Panni OR Bring Your Own Tiffin (BYOT)', '🥡 Home foil or my tiffin'],
+      ['Bring Your Own Tiffin (BYOT Only - Zero Plastic Cost)', '🍱 Bring-your-own tiffin only']
+    ];
+    const FIELDS = {
+      AUNTY: [
+        { key: 'name', short: 'Name', label: 'Your name', type: 'text', placeholder: 'e.g. Savita Aunty', autocomplete: 'name', validate: V.name, help: 'This name is shown on every meal you post.' },
+        { key: 'phone', short: 'Mobile', label: 'Mobile number (verified)', type: 'locked' },
+        { key: 'area', short: 'Colony / Society', label: 'Colony / Society', type: 'text', placeholder: 'e.g. Shanti Vihar Colony (Gate 1)', validate: V.text(3, 'Tell us your colony or society.') },
+        { key: 'address', short: 'Pickup address', label: 'Full pickup address', type: 'text', placeholder: 'House no., lane, landmark', autocomplete: 'street-address', validate: V.text(8, 'Add house number, lane and a landmark so riders can find you.') },
+        { key: 'upi', short: 'UPI ID', label: 'UPI ID (85% of each plate is paid here)', type: 'text', placeholder: 'savita@okaxis', autocomplete: 'off', validate: V.upi, inputExtra: 'text-indigo-700' },
+        { key: 'foodType', short: 'Cooks', label: 'What do you cook?', type: 'choice', def: 'Pure Veg', options: [['Pure Veg', '🥬 Pure Veg'], ['Veg + Non-Veg', '🍗 Veg + Non-Veg']] },
+        { key: 'packaging', short: 'Packaging', label: 'Packaging', type: 'choice', def: PACK_OPTIONS[0][0], options: PACK_OPTIONS },
+        { key: 'hygiene', label: 'I cook fresh at home with clean hands and utensils, and I will keep my plate count honest.', type: 'checkbox', validate: v => v ? '' : 'Please accept this to continue.' }
+      ],
+      DRIVER: [
+        { key: 'name', short: 'Name', label: 'Full name (as on licence)', type: 'text', placeholder: 'e.g. Vikram Kumar', autocomplete: 'name', validate: V.name },
+        { key: 'phone', short: 'Mobile', label: 'Mobile number (verified)', type: 'locked' },
+        { key: 'vehicleType', short: 'Vehicle', label: 'Gaadi type', type: 'choice', def: 'Scooty', options: [['Scooty', '🛵 Scooty'], ['Bike', '🏍️ Bike'], ['E-Bike', '⚡ E-Bike'], ['Cycle', '🚲 Cycle']] },
+        { key: 'vehicleNumber', short: 'Gaadi number', label: 'Gaadi number', type: 'text', placeholder: 'BR01AB1234', autocomplete: 'off', upper: true, validate: V.vehicleNo, showIf: d => d.vehicleType !== 'Cycle', help: 'Number plate, exactly as registered.' },
+        { key: 'vehicleModel', short: 'Model & colour', label: 'Vehicle model & colour (optional)', type: 'text', placeholder: 'e.g. Activa 6G, grey', optional: true, showIf: d => d.vehicleType !== 'Cycle' },
+        { key: 'licence', short: 'Driving licence', label: 'Driving licence number', type: 'text', placeholder: 'e.g. BR0120210012345', autocomplete: 'off', upper: true, validate: V.licence, showIf: d => d.vehicleType !== 'Cycle' },
+        { key: 'area', short: 'Working area', label: 'Working area / city', type: 'text', placeholder: 'e.g. Patliputra, Patna', validate: V.text(3, 'Tell us where you will deliver.') },
+        { key: 'upi', short: 'UPI ID', label: 'UPI ID (for your payouts)', type: 'text', placeholder: 'vikram@ybl', autocomplete: 'off', validate: V.upi, inputExtra: 'text-indigo-700' },
+        { key: 'emergencyPhone', short: 'Emergency contact', label: 'Emergency contact number', type: 'tel', placeholder: 'Family member / friend', validate: (v, d) => V.phone(v) || (clean(v) === d.phone ? 'Use a different number from your own.' : ''), help: 'Only used if something goes wrong on a delivery.' },
+        { key: 'declare', label: 'I am 18 or older, my documents are valid, and I will wear a helmet and follow traffic rules.', type: 'checkbox', validate: v => v ? '' : 'Please accept this to continue.' }
+      ],
+      CUSTOMER: [
+        { key: 'name', short: 'Name', label: 'Your name', type: 'text', placeholder: 'e.g. Sam', autocomplete: 'name', validate: V.name },
+        { key: 'phone', short: 'Mobile', label: 'Mobile number (verified)', type: 'locked' },
+        { key: 'location', short: 'Location', label: 'Your location', type: 'location', placeholder: 'Colony / hostel / office, landmark', autocomplete: 'street-address', validate: V.text(3, 'Tell us where to deliver (colony, hostel or landmark).') }
+      ]
+    };
+
+    const INPUT_CLS = "field-input w-full px-3.5 py-3 rounded-xl border border-stone-300 bg-white text-base font-semibold text-stone-900 placeholder:font-medium placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-500";
+
+    /* ---------- state ---------- */
+    let authRole = null;       // role chosen on the login screen
+    let authPhone = '';        // verified mobile number
+    let otpSent = false;
+    let currentUser = null;    // profile of the logged-in person
+    let isDemo = false;        // full pitch/demo mode
+    let justRegistered = false;
+    let idSuffix = '';         // random part of the new ID, fixed for the whole sign-up
+
+    const getUsers = () => store.get(USERS_KEY, {});
+    const userKey = (role, phone) => `${role}:${phone}`;
+    function saveUser(user) {
+      const users = getUsers();
+      users[userKey(user.role, user.phone)] = user;
+      store.set(USERS_KEY, users);
+    }
+    function firstName(n) { return clean(n).split(/\s+/)[0] || ''; }
+    function displayName() { return currentUser ? clean(currentUser.name) : 'Sam'; }
+
+    /* ---------- ID generation ---------- */
+    const ID_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    function randomChars(n) {
+      const out = [];
+      const buf = new Uint32Array(n);
+      (window.crypto || { getRandomValues: a => a.map(() => Math.floor(Math.random() * 4294967295)) }).getRandomValues(buf);
+      buf.forEach(x => out.push(ID_ALPHABET[x % ID_ALPHABET.length]));
+      return out.join('');
+    }
+    function slug(s) { return clean(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function makeId(role, name, suffix) {
+      if (role === 'AUNTY') return `${slug(firstName(name)) || 'aunty'}.${suffix.slice(0, 3).toLowerCase()}@aapnapan`;
+      return `${role === 'DRIVER' ? 'CAP' : 'CUS'}-${suffix}`;
+    }
+
+    /* ---------- step indicator ---------- */
+    function renderSteps(n) {
+      const labels = ['Role', 'Verify', 'Your ID'];
+      $('authSteps').innerHTML = labels.map((l, i) => {
+        const s = i + 1, on = s === n, done = s < n;
+        const txt = on ? 'text-orange-700' : done ? 'text-emerald-700' : 'text-stone-400';
+        const dot = on ? 'bg-orange-600 text-white' : done ? 'bg-emerald-500 text-white' : 'bg-stone-200 text-stone-500';
+        return `<li class="flex items-center gap-1.5 ${txt}" ${on ? 'aria-current="step"' : ''}>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${dot}">${done ? '✓' : s}</span>${l}
+          </li>${s < 3 ? '<li aria-hidden="true" class="w-6 h-px bg-stone-300"></li>' : ''}`;
+      }).join('');
+    }
+    function showAuthStep(step) {
+      hideToast();
+      ['Role', 'Verify', 'Profile'].forEach(s => $(`authStep${s}`).classList.add('hidden'));
+      const el = $(`authStep${step}`);
+      el.classList.remove('hidden');
+      el.classList.remove('step-fade'); void el.offsetWidth; el.classList.add('step-fade');
+      renderSteps(step === 'Role' ? 1 : step === 'Verify' ? 2 : 3);
+    }
+
+    /* ---------- STEP 1: role ---------- */
+    function renderRoleCards() {
+      $('roleCards').innerHTML = Object.entries(ROLES).map(([key, r]) => `
+        <button type="button" onclick="chooseRole('${key}')"
+          class="card-lift w-full flex items-center gap-4 text-left bg-white border-2 border-stone-200 hover:border-orange-500 rounded-2xl p-4 shadow-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 transition">
+          <span class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br ${r.grad} text-white flex items-center justify-center text-3xl shadow">${r.emoji}</span>
+          <span class="flex-1">
+            <span class="block text-base font-black text-stone-900">${r.title} <span class="text-xs font-bold text-stone-500">· ${r.sub}</span></span>
+            <span class="block text-xs text-stone-500 font-medium mt-0.5">${r.blurb}</span>
+          </span>
+          <span class="text-xl text-stone-300" aria-hidden="true">→</span>
+        </button>`).join('');
+    }
+    function roleChipHTML(role) {
+      const r = ROLES[role];
+      return `<span class="inline-flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-full pl-1.5 pr-3 py-1 text-xs font-extrabold text-stone-800">
+        <span class="w-6 h-6 rounded-full bg-gradient-to-br ${r.grad} flex items-center justify-center text-sm">${r.emoji}</span>${r.title} · ${r.sub}</span>`;
+    }
+    function chooseRole(role) {
+      authRole = role;
+      $('verifyRoleChip').innerHTML = roleChipHTML(role);
+      resetVerify();
+      showAuthStep('Verify');
+      $('loginPhone').focus();
+    }
+    function backToRole() { authRole = null; showAuthStep('Role'); }
+
+    /* ---------- STEP 2: phone + OTP ---------- */
+    function setErr(id, msg) {
+      const e = $(`err_${id}`), input = $(id);
+      if (!e) return;
+      e.textContent = msg || '';
+      e.classList.toggle('hidden', !msg);
+      if (input) {
+        if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      }
+    }
+    function resetVerify() {
+      otpSent = false;
+      $('phoneForm').classList.remove('hidden');
+      $('otpForm').classList.add('hidden');
+      $('loginPhone').value = '';
+      $('loginOtp').value = '';
+      setErr('loginPhone', ''); setErr('loginOtp', '');
+    }
+    function sendOtp(e) {
+      e.preventDefault();
+      const phone = clean($('loginPhone').value);
+      const err = V.phone(phone);
+      setErr('loginPhone', err);
+      if (err) { $('loginPhone').focus(); return; }
+      authPhone = phone;
+      otpSent = true;
+      $('otpSentTo').textContent = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
+      $('phoneForm').classList.add('hidden');
+      $('otpForm').classList.remove('hidden');
+      $('loginOtp').value = '';
+      setErr('loginOtp', '');
+      $('loginOtp').focus();
+    }
+    function changeNumber() {
+      otpSent = false;
+      $('otpForm').classList.add('hidden');
+      $('phoneForm').classList.remove('hidden');
+      $('loginPhone').focus();
+    }
+    function verifyOtp(e) {
+      e.preventDefault();
+      const otp = clean($('loginOtp').value);
+      if (otp !== DEMO_OTP) {
+        setErr('loginOtp', 'Wrong OTP. Please try again.');
+        $('loginOtp').select();
+        return;
+      }
+      setErr('loginOtp', '');
+      const existing = getUsers()[userKey(authRole, authPhone)];
+      if (existing) {                      // returning user → straight in
+        store.set(SESSION_KEY, { mode: 'user', role: existing.role, phone: existing.phone });
+        justRegistered = false;
+        enterApp(existing);
+        showToast(`Welcome back, ${firstName(existing.name)}! 👋`);
+      } else {                             // first time → make an ID
+        startProfileStep();
+      }
+    }
+    // Keeps digits only; also accepts pasted "+91 98765 43210" / "098765 43210".
+    function normalizePhone(v) {
+      let d = String(v ?? '').replace(/\D/g, '');
+      if (d.length > 10 && d.startsWith('91')) d = d.slice(2);
+      else if (d.length > 10 && d.startsWith('0')) d = d.slice(1);
+      return d.slice(0, 10);
+    }
+    // Enter on the OTP box submits automatically once all 4 digits are in.
+    document.addEventListener('input', ev => {
+      if (ev.target && ev.target.id === 'loginOtp') {
+        ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 4);
+        if (ev.target.value.length === 4) verifyOtp(new Event('submit'));
+      }
+      if (ev.target && (ev.target.id === 'loginPhone' || ev.target.type === 'tel' && !ev.target.readOnly)) {
+        ev.target.value = normalizePhone(ev.target.value);
+      }
+    });
+
+    /* ---------- STEP 3: make your ID (also used for "Edit details") ---------- */
+    function startProfileStep() {
+      idSuffix = randomChars(5);
+      const r = ROLES[authRole];
+      $('profileHead').innerHTML = `${roleChipHTML(authRole)}
+        <h2 class="text-xl font-black text-stone-900 mt-3">${r.formTitle}</h2>
+        <p class="text-xs text-stone-500 mt-0.5 font-medium">${r.formSub}</p>`;
+      $('profileIdPreview').innerHTML = authRole === 'CUSTOMER' ? '' : `
+        <div class="bg-gradient-to-r from-stone-900 to-stone-800 text-white rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase font-extrabold tracking-wider text-orange-300">Your ${r.idLabel} (auto-created)</p>
+            <p id="idPreviewValue" class="font-black text-base truncate"></p>
+          </div>
+          <span class="text-2xl" aria-hidden="true">🆔</span>
+        </div>`;
+      renderProfileForm($('profileFormWrap'), authRole, { phone: authPhone }, 'ob', {
+        submitLabel: authRole === 'CUSTOMER' ? 'Start ordering →' : `Create my ${r.idLabel} ✓`,
+        onSubmit: finishRegistration,
+        onChange: updateIdPreview
+      });
+      updateIdPreview();
+      showAuthStep('Profile');
+      const first = $('ob_name'); if (first) first.focus();
+    }
+    function backToVerify() {
+      showAuthStep('Verify');
+      changeNumber();
+    }
+    function updateIdPreview() {
+      const el = $('idPreviewValue');
+      if (!el || !authRole) return;
+      const nameEl = $('ob_name');
+      el.textContent = makeId(authRole, nameEl ? nameEl.value : '', idSuffix);
+    }
+
+    function fieldHTML(f, prefix, values) {
+      const id = `${prefix}_${f.key}`;
+      const val = values[f.key] ?? f.def ?? (f.type === 'checkbox' ? false : '');
+      const errP = `<p id="err_${id}" role="alert" class="hidden text-[11px] font-bold text-rose-600 mt-1"></p>`;
+      const help = f.help ? `<p id="help_${id}" class="text-[11px] text-stone-500 font-medium mt-1">${esc(f.help)}</p>` : '';
+      const described = `aria-describedby="${f.help ? `help_${id} ` : ''}err_${id}"`;
+      let body = '';
+
+      if (f.type === 'locked') {
+        body = `<label for="${id}" class="text-xs font-bold text-stone-700 block mb-1">${esc(f.label)}</label>
+          <div class="flex">
+            <span class="px-3.5 py-3 rounded-l-xl border border-r-0 border-stone-300 bg-stone-100 text-base font-extrabold text-stone-600">+91</span>
+            <input id="${id}" type="tel" value="${esc(val)}" readonly class="w-full px-3.5 py-3 rounded-r-xl border border-stone-300 bg-stone-100 text-base font-bold text-stone-500 cursor-not-allowed" />
+          </div>`;
+      } else if (f.type === 'choice') {
+        body = `<fieldset><legend class="text-xs font-bold text-stone-700 mb-1.5">${esc(f.label)}</legend>
+          <div class="flex flex-wrap gap-2">
+            ${f.options.map(([v, l]) => `
+              <label class="cursor-pointer">
+                <input type="radio" name="${id}" value="${esc(v)}" class="peer sr-only" ${v === val ? 'checked' : ''} />
+                <span class="block px-3.5 py-2.5 rounded-xl border-2 border-stone-200 bg-white text-xs font-bold text-stone-700 transition peer-checked:border-orange-600 peer-checked:bg-orange-50 peer-checked:text-orange-900 peer-focus-visible:ring-4 peer-focus-visible:ring-orange-300">${esc(l)}</span>
+              </label>`).join('')}
+          </div></fieldset>`;
+      } else if (f.type === 'checkbox') {
+        body = `<label class="flex items-start gap-3 bg-stone-50 border border-stone-200 rounded-xl p-3 cursor-pointer">
+            <input id="${id}" type="checkbox" ${val ? 'checked' : ''} ${described} class="mt-0.5 w-5 h-5 accent-orange-600 shrink-0" />
+            <span class="text-xs font-semibold text-stone-700 leading-relaxed">${esc(f.label)}</span>
+          </label>`;
+      } else if (f.type === 'location') {
+        body = `<label for="${id}" class="text-xs font-bold text-stone-700 block mb-1">${esc(f.label)}</label>
+          <input id="${id}" type="text" value="${esc(val)}" placeholder="${esc(f.placeholder || '')}" autocomplete="${f.autocomplete || 'off'}" ${described} class="${INPUT_CLS}" />
+          <button type="button" id="gps_${id}" onclick="useMyLocation('${prefix}')" class="mt-2 text-xs font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition">📍 Use my current location</button>
+          <span id="gpsNote_${id}" class="text-[11px] font-bold text-emerald-700 ml-2"></span>`;
+      } else {
+        body = `<label for="${id}" class="text-xs font-bold text-stone-700 block mb-1">${esc(f.label)}</label>
+          <input id="${id}" type="${f.type}" ${f.type === 'tel' ? 'inputmode="numeric"' : ''} value="${esc(val)}" placeholder="${esc(f.placeholder || '')}" autocomplete="${f.autocomplete || 'off'}" ${f.upper ? 'style="text-transform:uppercase"' : ''} ${described} class="${INPUT_CLS} ${f.inputExtra || ''}" />`;
+      }
+      return `<div id="wrap_${id}" data-field="${f.key}">${body}${help}${errP}</div>`;
+    }
+
+    // Read the current form values into a plain object.
+    function readForm(prefix, role) {
+      const d = {};
+      FIELDS[role].forEach(f => {
+        const id = `${prefix}_${f.key}`;
+        if (f.type === 'choice') {
+          const c = document.querySelector(`input[name="${id}"]:checked`);
+          d[f.key] = c ? c.value : (f.def || '');
+        } else if (f.type === 'checkbox') {
+          d[f.key] = !!($(id) && $(id).checked);
+        } else {
+          const el = $(id);
+          let v = el ? clean(el.value) : '';
+          if (f.upper) v = compact(v);
+          d[f.key] = v;
+        }
+      });
+      return d;
+    }
+    function applyConditionals(prefix, role) {
+      const d = readForm(prefix, role);
+      FIELDS[role].forEach(f => {
+        if (!f.showIf) return;
+        const w = $(`wrap_${prefix}_${f.key}`);
+        if (w) w.classList.toggle('hidden', !f.showIf(d));
+      });
+    }
+    function validateForm(prefix, role) {
+      const d = readForm(prefix, role);
+      let firstBad = null;
+      FIELDS[role].forEach(f => {
+        const id = `${prefix}_${f.key}`;
+        if (f.showIf && !f.showIf(d)) { setErr(id, ''); d[f.key] = ''; return; }   // hidden field → not saved
+        let msg = '';
+        if (f.validate && !(f.optional && !d[f.key])) msg = f.validate(d[f.key], d) || '';
+        setErr(id, msg);
+        if (msg && !firstBad) firstBad = id;
+      });
+      return { ok: !firstBad, firstBad, data: d };
+    }
+
+    function renderProfileForm(container, role, values, prefix, opts) {
+      const fields = FIELDS[role];
+      container.innerHTML = `
+        <form id="form_${prefix}" class="space-y-4" novalidate>
+          ${fields.map(f => fieldHTML(f, prefix, values)).join('')}
+          <div class="flex gap-3 pt-1">
+            ${opts.onCancel ? `<button type="button" id="cancel_${prefix}" class="px-5 py-3.5 rounded-2xl border border-stone-300 bg-white text-stone-700 font-extrabold text-sm hover:bg-stone-50 transition">Cancel</button>` : ''}
+            <button type="submit" class="flex-1 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white font-black py-3.5 rounded-2xl shadow-lg shadow-orange-500/25 transition active:scale-95 text-sm">${esc(opts.submitLabel)}</button>
+          </div>
+        </form>`;
+      const form = $(`form_${prefix}`);
+      form.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const res = validateForm(prefix, role);
+        if (!res.ok) {
+          const el = $(res.firstBad);
+          if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
+          return;
+        }
+        res.data.lat = form.dataset.lat ? Number(form.dataset.lat) : (values.lat ?? null);
+        res.data.lng = form.dataset.lng ? Number(form.dataset.lng) : (values.lng ?? null);
+        opts.onSubmit(res.data);
+      });
+      form.addEventListener('input', ev => {
+        applyConditionals(prefix, role);
+        if (opts.onChange) opts.onChange();
+        // clear a field's error as soon as the person starts fixing it
+        if (ev.target && ev.target.id) setErr(ev.target.id, '');
+      });
+      form.addEventListener('change', () => { applyConditionals(prefix, role); });
+      // validate a field when leaving it, so errors show up early
+      form.addEventListener('focusout', ev => {
+        const t = ev.target;
+        if (!t || !t.id || !t.id.startsWith(prefix + '_')) return;
+        const f = fields.find(x => `${prefix}_${x.key}` === t.id);
+        if (!f || !f.validate || f.type === 'checkbox') return;
+        const d = readForm(prefix, role);
+        if (!clean(d[f.key]) && !t.dataset.touched) return;   // don't nag on an untouched empty field
+        if (f.optional && !d[f.key]) { setErr(t.id, ''); return; }
+        setErr(t.id, f.validate(d[f.key], d) || '');
+      });
+      form.addEventListener('keydown', ev => { if (ev.target && ev.target.id) ev.target.dataset.touched = '1'; });
+      if (opts.onCancel) $(`cancel_${prefix}`).addEventListener('click', opts.onCancel);
+      if (values.lat != null) { form.dataset.lat = values.lat; form.dataset.lng = values.lng; }
+      applyConditionals(prefix, role);
+    }
+
+    function useMyLocation(prefix) {
+      const id = `${prefix}_location`;
+      const btn = $(`gps_${id}`), note = $(`gpsNote_${id}`), input = $(id);
+      if (!navigator.geolocation) { note.textContent = ''; setErr(id, 'This browser cannot share location. Please type your area instead.'); return; }
+      btn.disabled = true; btn.textContent = '⏳ Finding you…'; note.textContent = '';
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = +pos.coords.latitude.toFixed(5), lng = +pos.coords.longitude.toFixed(5);
+        const form = $(`form_${prefix}`);
+        form.dataset.lat = lat; form.dataset.lng = lng;
+        if (!clean(input.value)) input.value = `Near my current location (${lat}, ${lng})`;
+        setErr(id, '');
+        note.textContent = '✓ Location saved';
+        btn.disabled = false; btn.textContent = '📍 Use my current location';
+      }, () => {
+        btn.disabled = false; btn.textContent = '📍 Use my current location';
+        setErr(id, 'Could not get your location. Please type your colony or landmark instead.');
+      }, { timeout: 10000, maximumAge: 60000 });
+    }
+
+    function finishRegistration(data) {
+      const user = Object.assign({}, data, {
+        role: authRole,
+        phone: authPhone,
+        id: makeId(authRole, data.name, idSuffix),
+        createdAt: new Date().toISOString()
+      });
+      saveUser(user);
+      store.set(SESSION_KEY, { mode: 'user', role: user.role, phone: user.phone });
+      justRegistered = true;
+      enterApp(user);
+      if (window.confetti) confetti({ particleCount: 90, spread: 70, origin: { y: 0.4 } });
+    }
+
+    /* ---------- entering / leaving the app ---------- */
+    const TAB_LABELS = {
+      tiffin: { demo: '📅 Micro-Tiffin (3–4 seats)', CUSTOMER: '📅 Monthly Tiffin', AUNTY: '📅 My Micro-Tiffin' },
+      sam:    { demo: "🧑‍🎓 1. Sam's Radar & Formula Simulator", CUSTOMER: '😋 Order Home Food', AUNTY: '📡 Live Feed' },
+      savita: { demo: "👩‍🍳 2. Savita's 1-Tap Feed-ID", AUNTY: "🍲 Post Today's Meal" },
+      rider:  { demo: '🛵 3. Rapido ₹19 Pass & Anti-Scam Lock', DRIVER: '🛵 Captain Pass (₹19)' },
+      gtm:    { demo: '🚀 4. GTM Passes & Live Ledger' },
+      myid:   { CUSTOMER: '🪪 My ID', AUNTY: '🪪 My ID', DRIVER: '🪪 My ID' }
+    };
+    const TABS_FOR = {
+      demo: ['sam', 'savita', 'tiffin', 'rider', 'gtm'],
+      CUSTOMER: ['sam', 'tiffin', 'myid'],
+      AUNTY: ['savita', 'tiffin', 'sam', 'myid'],
+      DRIVER: ['rider', 'myid']
+    };
+    const modeKey = () => (isDemo ? 'demo' : currentUser.role);
+
+    function renderTabs() {
+      const mk = modeKey();
+      $('tabNav').innerHTML = TABS_FOR[mk].map(t =>
+        `<button type="button" onclick="switchTab('${t}')" id="tab-${t}" class="${TAB_OFF}">${TAB_LABELS[t][mk]}</button>`
+      ).join('');
+    }
+
+    function setLocked(el, locked) {
+      el.readOnly = locked;
+      el.classList.toggle('bg-stone-100', locked);
+      el.classList.toggle('text-stone-500', locked);
+      el.classList.toggle('cursor-not-allowed', locked);
+    }
+
+    // Make the existing screens speak to *this* person instead of "Sam" / "Savita".
+    function applyRoleToScreens() {
+      const u = currentUser;
+      const role = isDemo ? null : u.role;
+
+      // header
+      $('demoControls').classList.toggle('hidden', !isDemo);
+      $('userChip').classList.toggle('hidden', isDemo);
+      $('userChip').classList.toggle('flex', !isDemo);
+      if (u) {
+        const r = ROLES[u.role];
+        $('chipAvatar').textContent = r.emoji;
+        $('chipAvatar').className = `w-9 h-9 rounded-xl bg-gradient-to-br ${r.grad} text-white flex items-center justify-center text-lg`;
+        $('chipName').textContent = firstName(u.name);
+        $('chipRole').textContent = `${r.title} · ${r.sub}`;
+      }
+
+      // customer screens
+      $('heroTitle').textContent = role === 'CUSTOMER' ? `Fresh Home Meals Near You, ${firstName(u.name)}` : 'Live Neighbour Feed-IDs Around Sam';
+      const loc = $('heroLocation');
+      loc.classList.toggle('hidden', role !== 'CUSTOMER');
+      if (role === 'CUSTOMER') loc.textContent = `📍 Delivering to: ${u.location}`;
+      $('billTotalLabel').textContent = role === 'CUSTOMER' ? 'You Pay Total:' : 'Sam Pays Total:';
+
+      // aunty: she browses the live feed but does not order from herself
+      $('samRight').classList.toggle('hidden', role === 'AUNTY');
+      $('samLeft').className = role === 'AUNTY' ? 'lg:col-span-12 space-y-5' : 'lg:col-span-7 space-y-5';
+
+      // aunty: meal-post form comes from her ID
+      const fCook = $('fCookName'), fArea = $('fArea'), fUpi = $('fUpi'), fPack = $('fPack');
+      if (role === 'AUNTY') {
+        fCook.value = u.name; fArea.value = u.area; fUpi.value = u.upi;
+        if ([...fPack.options].some(o => o.value === u.packaging)) fPack.value = u.packaging;
+        [fCook, fArea, fUpi].forEach(el => setLocked(el, true));
+        $('postHeading').textContent = `${firstName(u.name)}'s 10-Second Meal Post`;
+        $('postSub').textContent = 'Your Feed-ID is ready. Post surplus breakfast, early lunch or dinner whenever you want. It auto-vanishes in 4 hours.';
+        $('postAsName').textContent = u.name;
+        $('postAsId').textContent = u.id;
+        $('postAsBanner').classList.remove('hidden');
+      } else {
+        fCook.value = 'Savita Aunty'; fArea.value = 'Shanti Vihar Colony'; fUpi.value = 'savita@okaxis';
+        [fCook, fArea, fUpi].forEach(el => setLocked(el, false));
+        $('postHeading').textContent = "Savita Aunty's 10-Second Meal Post";
+        $('postSub').textContent = 'Create your Feed-ID once with OTP + UPI. Sell surplus breakfast, early lunch, or dinner whenever you want!';
+        $('postAsBanner').classList.add('hidden');
+      }
+
+      // driver: captain pass belongs to the logged-in driver
+      const rn = $('riderNameInput');
+      if (role === 'DRIVER') {
+        rn.value = u.vehicleType === 'Cycle' ? `${u.name} (Cycle)` : `${u.name} (${u.vehicleType} · ${u.vehicleNumber})`;
+        setLocked(rn, true);
+        $('riderNameLabel').textContent = 'Captain (from your ID):';
+        $('buyPassBtn').textContent = '⚡ Activate ₹19 Captain Pass for today';
+        $('passClusterRow').classList.add('hidden');
+        $('passBadge').textContent = 'One pass • Keep every rupee';
+        $('passDesc').innerHTML = 'Buy the <strong>₹19 Daily Pass</strong> and keep <strong>100% of the delivery fee (₹15–₹45 per order)</strong> all day. No commission, no fixed hours.';
+        $('consensusCard').classList.add('hidden');
+        $('passCard').classList.add('md:col-span-2', 'max-w-xl', 'w-full', 'mx-auto');
+      } else {
+        rn.value = 'Vikram (Hostel Scooty Rider)';
+        setLocked(rn, false);
+        $('riderNameLabel').textContent = 'Rider Name / College ID:';
+        $('buyPassBtn').textContent = '⚡ Activate ₹19 Captain Pass (+₹19 Instant Product Revenue)';
+        $('passClusterRow').classList.remove('hidden');
+        $('passBadge').textContent = 'Digital Product Revenue • Zero Fixed Salaries';
+        $('passDesc').innerHTML = DEMO_PASS_DESC;
+        $('consensusCard').classList.remove('hidden');
+        $('passCard').classList.remove('md:col-span-2', 'max-w-xl', 'w-full', 'mx-auto');
+      }
+    }
+
+    function enterApp(user) {
+      hideToast();
+      currentUser = user || null;
+      isDemo = !user;
+      $('authScreen').classList.add('hidden');
+      $('appShell').classList.remove('hidden');
+      document.body.classList.add('overflow-auto');
+      renderTabs();
+      applyRoleToScreens();
+      // reset any stale selections/forms from a previous login
+      selectedMeal = null;
+      $('idEditWrap').classList.add('hidden');
+      loadMeals();
+      refreshStats();
+      if (isDemo) {
+        switchTab('sam');
+      } else if (justRegistered) {
+        switchTab('myid');
+      } else {
+        switchTab(ROLES[user.role].home);
+      }
+      window.scrollTo({ top: 0 });
+    }
+
+    function goHome() {
+      if (!currentUser) return;
+      justRegistered = false;
+      switchTab(ROLES[currentUser.role].home);
+    }
+
+    function startDemo() {
+      store.set(SESSION_KEY, { mode: 'demo' });
+      justRegistered = false;
+      enterApp(null);
+    }
+
+    function logout() {
+      store.remove(SESSION_KEY);
+      currentUser = null; isDemo = false; justRegistered = false;
+      authRole = null; authPhone = '';
+      closeModal();
+      $('appShell').classList.add('hidden');
+      $('authScreen').classList.remove('hidden');
+      renderRoleCards();
+      showAuthStep('Role');
+      window.scrollTo({ top: 0 });
+    }
+
+    /* ---------- MY ID (card + edit) ---------- */
+    function idCardRows(u) {
+      const rows = [];
+      FIELDS[u.role].forEach(f => {
+        if (f.type === 'checkbox' || !f.short || f.key === 'name') return;
+        if (f.showIf && !f.showIf(u)) return;
+        let v = u[f.key];
+        if (v === undefined || v === null || v === '') return;
+        if (f.key === 'phone' || f.key === 'emergencyPhone') v = `+91 ${String(v).slice(0, 5)} ${String(v).slice(5)}`;
+        if (f.key === 'packaging') v = (PACK_OPTIONS.find(o => o[0] === v) || [v, v])[1];
+        rows.push([f.short, v]);
+      });
+      return rows;
+    }
+    function renderIdCard() {
+      const u = currentUser;
+      const wrap = $('idCardWrap');
+      if (!u) { wrap.innerHTML = ''; return; }
+      const r = ROLES[u.role];
+      const since = new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      $('idWelcome').classList.toggle('hidden', !justRegistered);
+      if (justRegistered) {
+        $('idWelcomeTitle').textContent = `Your ${r.idLabel} is ready, ${firstName(u.name)}! 🎉`;
+        $('idWelcomeSub').textContent = u.role === 'CUSTOMER'
+          ? 'You are all set. Fresh home-cooked meals are waiting.'
+          : 'Save it somewhere safe. You can see it anytime in the My ID tab.';
+        $('idWelcomeCta').textContent = r.cta;
+      }
+      $('idEditWrap').classList.add('hidden');
+      wrap.classList.remove('hidden');
+
+      wrap.innerHTML = `
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-xl overflow-hidden">
+          <div class="bg-gradient-to-br ${r.grad} text-white p-6 relative">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase font-extrabold tracking-widest text-white/80">Aapnapan · ${esc(r.title)} ID</p>
+                <h2 class="text-2xl font-black mt-1 truncate">${esc(u.name)}</h2>
+                <p class="text-xs font-bold text-white/85 mt-0.5">${r.sub}</p>
+              </div>
+              <div class="w-16 h-16 shrink-0 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-4xl border border-white/30" aria-hidden="true">${r.emoji}</div>
+            </div>
+            <div class="mt-5 bg-black/25 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] uppercase font-extrabold tracking-wider text-white/70">${r.idLabel}</p>
+                <p id="idValue" class="font-black text-lg break-all">${esc(u.id)}</p>
+              </div>
+              <button type="button" onclick="copyId()" class="shrink-0 text-xs font-extrabold bg-white/20 hover:bg-white/30 border border-white/30 px-3.5 py-2 rounded-xl transition">Copy</button>
+            </div>
+          </div>
+          <dl class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-sm">
+            ${idCardRows(u).map(([k, v]) => `
+              <div class="min-w-0">
+                <dt class="text-[10px] uppercase font-extrabold tracking-wider text-stone-400">${esc(k)}</dt>
+                <dd class="font-bold text-stone-900 break-words">${esc(v)}</dd>
+              </div>`).join('')}
+            <div><dt class="text-[10px] uppercase font-extrabold tracking-wider text-stone-400">Member since</dt><dd class="font-bold text-stone-900">${esc(since)}</dd></div>
+            <div><dt class="text-[10px] uppercase font-extrabold tracking-wider text-stone-400">Status</dt><dd class="font-bold text-emerald-700">✓ Mobile verified</dd></div>
+          </dl>
+          <div class="px-6 pb-6 flex flex-wrap gap-3">
+            <button type="button" onclick="openEditProfile()" class="bg-stone-900 hover:bg-orange-600 text-white font-extrabold text-xs px-5 py-3 rounded-2xl transition active:scale-95">✏️ Edit details</button>
+            <button type="button" onclick="logout()" class="bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-300 font-extrabold text-xs px-5 py-3 rounded-2xl transition active:scale-95">Logout</button>
+          </div>
+        </div>`;
+    }
+    function copyId() {
+      const text = currentUser ? currentUser.id : '';
+      const done = () => showToast('ID copied ✓');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, () => showToast('Press and hold the ID to copy it.'));
+      } else {
+        showToast('Press and hold the ID to copy it.');
+      }
+    }
+    function openEditProfile() {
+      const u = currentUser;
+      $('idCardWrap').classList.add('hidden');
+      $('idWelcome').classList.add('hidden');
+      $('idEditWrap').classList.remove('hidden');
+      renderProfileForm($('idEditForm'), u.role, u, 'ed', {
+        submitLabel: 'Save changes ✓',
+        onCancel: () => { $('idEditWrap').classList.add('hidden'); renderIdCard(); },
+        onSubmit: data => {
+          const updated = Object.assign({}, u, data, { id: u.id, role: u.role, phone: u.phone, createdAt: u.createdAt });
+          saveUser(updated);
+          currentUser = updated;
+          applyRoleToScreens();
+          renderIdCard();
+          showToast('Details updated ✓');
+        }
+      });
+      const first = $('ed_name'); if (first) first.focus();
+    }
+
+    /* ---------- boot ---------- */
+    let DEMO_PASS_DESC = '';
+    function initAuth() {
+      DEMO_PASS_DESC = $('passDesc').innerHTML;
+      renderRoleCards();
+      const s = store.get(SESSION_KEY, null);
+      if (s && s.mode === 'demo') { enterApp(null); return; }
+      if (s && s.mode === 'user') {
+        const u = getUsers()[userKey(s.role, s.phone)];
+        if (u) { justRegistered = false; enterApp(u); return; }
+      }
+      showAuthStep('Role');
+    }
+
+    /* ---------- Micro-Tiffin (Mode B) ---------- */
+    async function jpost(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { showToast(typeof d.detail === 'string' ? d.detail : 'Please check the details and try again.'); return null; }
+      return d;
+    }
+    const isCookView = () => isDemo || (currentUser && currentUser.role === 'AUNTY');
+    const isBuyerView = () => isDemo || (currentUser && currentUser.role === 'CUSTOMER');
+
+    async function loadTiffins() {
+      $('tiffinCookPanel').classList.toggle('hidden', !isCookView());
+      if (isCookView() && currentUser && currentUser.role === 'AUNTY') $('tfName').value = $('tfName').value || displayName();
+      const r = await fetch('/api/tiffins'); const d = await r.json();
+      $('tiffinList').innerHTML = d.tiffins.map(t => `
+        <div class="rounded-2xl border-2 ${t.is_sick_today ? 'border-rose-300 bg-rose-50' : 'border-stone-200'} p-4">
+          <div class="flex justify-between items-start">
+            <div><p class="font-black text-stone-900">${esc(t.cook_name)} <span class="text-amber-600 text-xs">${t.rating}★</span></p>
+              <p class="text-[11px] text-stone-500">${esc(t.area_name)}</p></div>
+            <div class="text-right"><p class="font-black text-orange-600">₹${t.monthly_price_inr}/mo</p>
+              <p class="text-[11px] font-bold ${t.seats_left ? 'text-emerald-700' : 'text-rose-600'}">${t.seats_left} of ${t.seats_max} seats left</p></div>
+          </div>
+          ${t.is_sick_today ? `<p class="mt-2 text-[11px] font-black text-rose-700">🤒 Unavailable today. ${t.backup_cook_name ? `Meals covered by ${esc(t.backup_cook_name)}` : 'Wallet refund for today'}</p>` : ''}
+          <details class="mt-2"><summary class="text-xs font-bold text-stone-600 cursor-pointer">Weekly menu</summary>
+            <ul class="text-[11px] text-stone-600 mt-1 space-y-0.5">${t.menu.map(m => `<li>${esc(m)}</li>`).join('')}</ul></details>
+          <p class="text-[11px] text-stone-500 mt-2">Subscribers: ${t.subscribers.map(s => esc(s.subscriber_name)).join(', ') || 'none yet'}</p>
+          ${isBuyerView() && t.seats_left ? `<div class="mt-3 flex gap-2"><input id="tn-${t.tiffin_id}" value="Less oil, no green chilli" class="flex-1 px-2 py-1.5 rounded-lg border border-stone-300 text-[11px]" maxlength="200" />
+            <button onclick="subscribeTiffin('${t.tiffin_id}')" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-black">Subscribe</button></div>` : ''}
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${isCookView() ? `<button onclick="toggleSick('${t.tiffin_id}', ${!t.is_sick_today})" class="px-3 py-1.5 rounded-lg ${t.is_sick_today ? 'bg-emerald-600' : 'bg-rose-600'} text-white text-[11px] font-black">${t.is_sick_today ? '✅ I am back' : '🤒 Sick / Unavailable today'}</button>
+            <button onclick="toggleChat('${t.tiffin_id}', ${!t.chat_enabled})" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-black">Talk with Cook: ${t.chat_enabled ? 'ON' : 'OFF'}</button>` : ''}
+            ${t.chat_enabled ? `<button onclick="openChat('${t.tiffin_id}')" class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 text-[11px] font-black">💬 Chat</button>` : '<span class="text-[11px] text-stone-400 font-bold py-1.5">Chat is off. Cook reads your spice note.</span>'}
+          </div>
+          <div id="chat-${t.tiffin_id}" class="hidden mt-3"></div>
+        </div>`).join('');
+      if (isCookView()) {
+        const o = await (await fetch('/api/cook/orders')).json();
+        $('cookOrders').innerHTML = o.orders.map(x => `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200"><b>${esc(x.cook_name)}</b>: ${esc(x.customer_name)} ordered ${x.plates}× ${esc(x.dish_name)}<br><span class="font-black text-rose-700">🌶️ ${esc(x.dietary_note || 'Normal spice')}</span></div>`).join('') || '<p class="text-stone-400">No orders yet.</p>';
+      }
+    }
+    async function subscribeTiffin(id) {
+      const d = await jpost('/api/tiffins/subscribe', { tiffin_id: id, subscriber_name: displayName(), dietary_note: ($('tn-' + id).value || '').trim() || 'Normal spice' });
+      if (!d) return;
+      showReceiptModal('Subscribed!', `₹${d.monthly_paid_inr} per month`, `<div class="flex justify-between py-1 border-b"><span>Cook payout (88%)</span><b>₹${d.cook_payout_88pct_inr}</b></div><div class="flex justify-between py-1 bg-emerald-100 px-2 rounded-xl font-black"><span>Aapnapan fee (12%)</span><span>+₹${d.aapnapan_fee_12pct_inr}</span></div>`);
+      loadTiffins();
+    }
+    async function toggleSick(id, sick) {
+      const d = await jpost('/api/tiffins/sick', { tiffin_id: id, sick });
+      if (d) { showToast(d.message); loadTiffins(); }
+    }
+    async function toggleChat(id, enabled) { if (await jpost('/api/tiffins/chat-toggle', { tiffin_id: id, enabled })) loadTiffins(); }
+    async function createTiffin(e) {
+      e.preventDefault();
+      const d = await jpost('/api/tiffins/create', {
+        cook_name: $('tfName').value, area_name: $('tfArea').value, upi_id: $('tfUpi').value,
+        monthly_price_inr: parseFloat($('tfPrice').value), seats_max: parseInt($('tfSeats').value),
+        menu: $('tfMenu').value.split('\n').map(x => x.trim()).filter(Boolean), chat_enabled: true
+      });
+      if (d) { showToast(d.price_capped ? `Price capped at ₹${d.listed_price_inr}/mo (market ceiling). Seats are open!` : 'Micro-Tiffin is open!'); loadTiffins(); }
+    }
+    async function openChat(id) {
+      const box = $('chat-' + id);
+      box.classList.remove('hidden');
+      const m = (await (await fetch(`/api/tiffins/${id}/chat`)).json()).messages;
+      box.innerHTML = `<div class="max-h-32 overflow-y-auto text-[11px] space-y-1 bg-stone-50 rounded-xl p-2">${m.map(x => `<p><b>${esc(x.sender)}</b> ${esc(x.ts)}: ${esc(x.text)}</p>`).join('') || 'Say hi 👋'}</div>
+        <div class="flex gap-2 mt-2"><input id="cm-${id}" class="flex-1 px-2 py-1.5 rounded-lg border border-stone-300 text-[11px]" maxlength="300" placeholder="Text only, no phone numbers" />
+        <button onclick="sendChat('${id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-black">Send</button></div>`;
+    }
+    async function sendChat(id) {
+      const text = ($('cm-' + id).value || '').trim(); if (!text) return;
+      if (await jpost('/api/tiffins/chat', { tiffin_id: id, sender: isCookView() && !isBuyerView() ? 'Cook' : displayName(), text })) openChat(id);
+    }
+  </script>
+</body>
+</html>
